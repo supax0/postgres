@@ -1,0 +1,29 @@
+// Passwords and OAuth.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQconnectionNeedsPassword = PQconnectionNeedsPassword;
+عام مرادف الاتصال_يحتاج_كلمة_سر = PQconnectionNeedsPassword;
+عام مرادف PQconnectionUsedPassword = PQconnectionUsedPassword;
+عام مرادف الاتصال_استعمل_كلمة_سر = PQconnectionUsedPassword;
+عام مرادف PQencryptPasswordConn = PQencryptPasswordConn;
+عام مرادف عم_كلمة_سر = PQencryptPasswordConn;
+عام مرادف PQchangePassword = PQchangePassword;
+عام مرادف غير_كلمة_السر = PQchangePassword;
+عام مرادف PQsetAuthDataHook = PQsetAuthDataHook;
+عام مرادف اضبط_مورد_بيانات_المصادقة = PQsetAuthDataHook;
+عام مرادف PQgetAuthDataHook = PQgetAuthDataHook;
+عام مرادف مورد_بيانات_المصادقة = PQgetAuthDataHook;
+عام مرادف PQdefaultAuthDataHook = PQdefaultAuthDataHook;
+عام مرادف مورد_بيانات_المصادقة_الافتراضي = PQdefaultAuthDataHook;
+عام مرادف PQauthDataHook_type = PQauthDataHook_type;
+عام مرادف نوع_مورد_بيانات_المصادقة = PQauthDataHook_type;
+عام مرادف PGauthData = PGauthData;
+عام مرادف بيانات_مصادقة = PGauthData;
+عام مرادف PQAUTHDATA_PROMPT_OAUTH_DEVICE = PQAUTHDATA_PROMPT_OAUTH_DEVICE;
+عام مرادف بيانات_رمز_الجهاز = PQAUTHDATA_PROMPT_OAUTH_DEVICE;
+عام مرادف PQAUTHDATA_OAUTH_BEARER_TOKEN = PQAUTHDATA_OAUTH_BEARER_TOKEN;
+عام مرادف بيانات_رمز_الوصول = PQAUTHDATA_OAUTH_BEARER_TOKEN;
+عام مرادف PGpromptOAuthDevice = PGpromptOAuthDevice;
+عام مرادف طلب_رمز_الجهاز = PGpromptOAuthDevice;
+عام مرادف PGoauthBearerRequest = PGoauthBearerRequest;
+عام مرادف طلب_رمز_الوصول = PGoauthBearerRequest;

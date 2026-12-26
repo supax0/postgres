@@ -1,0 +1,23 @@
+// Sending many commands before reading their results.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQenterPipelineMode = PQenterPipelineMode;
+عام مرادف ادخل_نمط_الأنبوب = PQenterPipelineMode;
+عام مرادف PQexitPipelineMode = PQexitPipelineMode;
+عام مرادف اخرج_من_نمط_الأنبوب = PQexitPipelineMode;
+عام مرادف PQpipelineSync = PQpipelineSync;
+عام مرادف زامن_الأنبوب = PQpipelineSync;
+عام مرادف PQsendPipelineSync = PQsendPipelineSync;
+عام مرادف أرسل_مزامنة_الأنبوب = PQsendPipelineSync;
+عام مرادف PQsendFlushRequest = PQsendFlushRequest;
+عام مرادف اطلب_إفراغ_الخادم = PQsendFlushRequest;
+عام مرادف PQpipelineStatus = PQpipelineStatus;
+عام مرادف حالة_أنبوب_الاتصال = PQpipelineStatus;
+عام مرادف PGpipelineStatus = PGpipelineStatus;
+عام مرادف حالة_أنبوب = PGpipelineStatus;
+عام مرادف PQ_PIPELINE_OFF = PQ_PIPELINE_OFF;
+عام مرادف أنبوب_معطل = PQ_PIPELINE_OFF;
+عام مرادف PQ_PIPELINE_ON = PQ_PIPELINE_ON;
+عام مرادف أنبوب_مفعل = PQ_PIPELINE_ON;
+عام مرادف PQ_PIPELINE_ABORTED = PQ_PIPELINE_ABORTED;
+عام مرادف أنبوب_مجهض = PQ_PIPELINE_ABORTED;

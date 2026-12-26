@@ -1,0 +1,13 @@
+// Writing what passes between the program and the server to a C stream.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQtrace = PQtrace;
+عام مرادف ابدأ_التتبع = PQtrace;
+عام مرادف PQuntrace = PQuntrace;
+عام مرادف أوقف_التتبع = PQuntrace;
+عام مرادف PQsetTraceFlags = PQsetTraceFlags;
+عام مرادف اضبط_خيارات_التتبع = PQsetTraceFlags;
+عام مرادف PQTRACE_SUPPRESS_TIMESTAMPS = PQTRACE_SUPPRESS_TIMESTAMPS;
+عام مرادف تتبع_بلا_أوقات = PQTRACE_SUPPRESS_TIMESTAMPS;
+عام مرادف PQTRACE_REGRESS_MODE = PQTRACE_REGRESS_MODE;
+عام مرادف تتبع_ثابت_للاختبار = PQTRACE_REGRESS_MODE;

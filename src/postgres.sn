@@ -1,0 +1,18 @@
+// libpq: every module names the declarations of one part of the library.
+module async { ar: غير_متزامن };
+module authentication { ar: مصادقة };
+module command { ar: أوامر };
+module connection { ar: اتصال };
+module copy { ar: نسخ_بالجملة };
+module encoding { ar: ترميز };
+module error { ar: أخطاء };
+module escape { ar: تهريب };
+module event { ar: أحداث };
+module large_object { ar: كائنات_كبيرة };
+module names { ar: أسماء };
+module notification { ar: إشعارات };
+module pipeline { ar: أنبوب };
+module result { ar: نتائج };
+module source { ar: مصدر };
+module tls { ar: تي_إل_إس };
+module trace { ar: تتبع };

@@ -1,0 +1,81 @@
+// The C files of libpq, compiled with the program.
+عام استورد "postgresql/interfaces/libpq/fe-auth-oauth.c";
+عام استورد "postgresql/interfaces/libpq/fe-auth-scram.c";
+عام استورد "postgresql/interfaces/libpq/fe-auth.c";
+عام استورد "postgresql/interfaces/libpq/fe-cancel.c";
+عام استورد "postgresql/interfaces/libpq/fe-connect.c";
+عام استورد "postgresql/interfaces/libpq/fe-exec.c";
+عام استورد "postgresql/interfaces/libpq/fe-lobj.c";
+عام استورد "postgresql/interfaces/libpq/fe-misc.c";
+عام استورد "postgresql/interfaces/libpq/fe-print.c";
+عام استورد "postgresql/interfaces/libpq/fe-protocol3.c";
+عام استورد "postgresql/interfaces/libpq/fe-secure.c";
+عام استورد "postgresql/interfaces/libpq/fe-trace.c";
+عام استورد "postgresql/interfaces/libpq/legacy-pqsignal.c";
+عام استورد "postgresql/interfaces/libpq/libpq-events.c";
+عام استورد "postgresql/interfaces/libpq/pqexpbuffer.c";
+عام استورد "postgresql/common/base64.c";
+عام استورد "postgresql/common/cryptohash.c";
+عام استورد "postgresql/common/encnames.c";
+عام استورد "postgresql/common/fe_memutils.c";
+عام استورد "postgresql/common/hmac.c";
+عام استورد "postgresql/common/ip.c";
+عام استورد "postgresql/common/jsonapi.c";
+عام استورد "postgresql/common/link-canary.c";
+عام استورد "postgresql/common/md5.c";
+عام استورد "postgresql/common/md5_common.c";
+عام استورد "postgresql/common/pg_prng.c";
+عام استورد "postgresql/common/saslprep.c";
+عام استورد "postgresql/common/scram-common.c";
+عام استورد "postgresql/common/sha1.c";
+عام استورد "postgresql/common/sha2.c";
+عام استورد "postgresql/common/string.c";
+عام استورد "postgresql/common/unicode_norm.c";
+عام استورد "postgresql/common/wchar.c";
+عام استورد "postgresql/port/chklocale.c";
+عام استورد "postgresql/port/inet_net_ntop.c";
+عام استورد "postgresql/port/noblock.c";
+عام استورد "postgresql/port/pg_strong_random.c";
+عام استورد "postgresql/port/pgstrcasecmp.c";
+عام استورد "postgresql/port/pqsignal.c";
+عام استورد "postgresql/port/snprintf.c";
+عام استورد "postgresql/port/strerror.c";
+عام استورد "postgres_tls.c";
+
+// The functions each system's own C library does not have.
+@@تكوين(ليس(نظام_تشغيل_الهدف = "linux"))
+عام استورد "postgresql/port/explicit_bzero.c";
+@@تكوين(ليس(نظام_تشغيل_الهدف = "macos"))
+عام استورد "postgresql/port/getpeereid.c";
+@@تكوين(ليس(نظام_تشغيل_الهدف = "macos"))
+عام استورد "postgresql/port/strlcat.c";
+@@تكوين(ليس(نظام_تشغيل_الهدف = "macos"))
+عام استورد "postgresql/port/strlcpy.c";
+@@تكوين(ليس(نظام_تشغيل_الهدف = "macos"))
+عام استورد "postgresql/port/timingsafe_bcmp.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/interfaces/libpq/pthread-win32.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/dirmod.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/open.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/pgsleep.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/system.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32common.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32error.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32gai_strerror.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32gettimeofday.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32ntdll.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32setlocale.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/port/win32stat.c";
+@@تكوين(ويندوز)
+عام استورد "postgresql/interfaces/libpq/win32.c" اربط "ws2_32"، "secur32"، "shell32"، "advapi32";

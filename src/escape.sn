@@ -1,0 +1,15 @@
+// Text and bytes made safe inside a command, and memory the library gave.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQescapeLiteral = PQescapeLiteral;
+عام مرادف نص_حرفي_آمن = PQescapeLiteral;
+عام مرادف PQescapeIdentifier = PQescapeIdentifier;
+عام مرادف اسم_آمن = PQescapeIdentifier;
+عام مرادف PQescapeStringConn = PQescapeStringConn;
+عام مرادف هرب_نصا = PQescapeStringConn;
+عام مرادف PQescapeByteaConn = PQescapeByteaConn;
+عام مرادف هرب_بايتات = PQescapeByteaConn;
+عام مرادف PQunescapeBytea = PQunescapeBytea;
+عام مرادف بايتات_من_نص_مهرب = PQunescapeBytea;
+عام مرادف PQfreemem = PQfreemem;
+عام مرادف حرر_ذاكرة = PQfreemem;

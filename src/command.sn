@@ -1,0 +1,28 @@
+// Sending commands and waiting for their results: with parameters, prepared, and described.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQexec = PQexec;
+عام مرادف نفذ_أمرا = PQexec;
+عام مرادف PQexecParams = PQexecParams;
+عام مرادف نفذ_أمرا_بمعاملات = PQexecParams;
+عام مرادف PQprepare = PQprepare;
+عام مرادف حضر_أمرا = PQprepare;
+عام مرادف PQexecPrepared = PQexecPrepared;
+عام مرادف نفذ_أمرا_محضرا = PQexecPrepared;
+عام مرادف PQdescribePrepared = PQdescribePrepared;
+عام مرادف صف_أمرا_محضرا = PQdescribePrepared;
+عام مرادف PQdescribePortal = PQdescribePortal;
+عام مرادف صف_بوابة = PQdescribePortal;
+عام مرادف PQclosePrepared = PQclosePrepared;
+عام مرادف أغلق_أمرا_محضرا = PQclosePrepared;
+عام مرادف PQclosePortal = PQclosePortal;
+عام مرادف أغلق_بوابة = PQclosePortal;
+عام مرادف PQ_QUERY_PARAM_MAX_LIMIT = PQ_QUERY_PARAM_MAX_LIMIT;
+عام مرادف أقصى_عدد_معاملات = PQ_QUERY_PARAM_MAX_LIMIT;
+
+عام مرادف Oid = Oid;
+عام مرادف معرف_كائن = Oid;
+عام مرادف InvalidOid = InvalidOid;
+عام مرادف معرف_كائن_معدوم = InvalidOid;
+عام مرادف OID_MAX = OID_MAX;
+عام مرادف أكبر_معرف_كائن = OID_MAX;

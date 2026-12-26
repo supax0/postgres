@@ -1,0 +1,4 @@
+// The names of libpq's headers; its C files come with them.
+@@اسمح(استيرادات_غير_مستعملة)
+استورد بوستجري_إس_كيو_إل.مصدر;
+عام استورد "postgres_names.h";

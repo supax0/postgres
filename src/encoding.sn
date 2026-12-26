@@ -1,0 +1,19 @@
+// The encoding of the texts sent and received.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQclientEncoding = PQclientEncoding;
+عام مرادف ترميز_العميل = PQclientEncoding;
+عام مرادف PQsetClientEncoding = PQsetClientEncoding;
+عام مرادف اضبط_ترميز_العميل = PQsetClientEncoding;
+عام مرادف pg_encoding_to_char = pg_encoding_to_char;
+عام مرادف اسم_ترميز = pg_encoding_to_char;
+عام مرادف pg_char_to_encoding = pg_char_to_encoding;
+عام مرادف رقم_ترميز = pg_char_to_encoding;
+عام مرادف PQenv2encoding = PQenv2encoding;
+عام مرادف ترميز_من_البيئة = PQenv2encoding;
+عام مرادف PQmblen = PQmblen;
+عام مرادف طول_حرف = PQmblen;
+عام مرادف PQmblenBounded = PQmblenBounded;
+عام مرادف طول_حرف_محدود = PQmblenBounded;
+عام مرادف PQdsplen = PQdsplen;
+عام مرادف عرض_حرف = PQdsplen;

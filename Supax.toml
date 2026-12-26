@@ -1,0 +1,20 @@
+[package]
+name = "postgres"
+version = "0.1.2"
+description = "PostgreSQL client with Arabic and English names"
+license = "MIT"
+repository = "https://github.com/supax0/postgres"
+
+[package.names]
+ar = "بوستجري_إس_كيو_إل"
+
+[dependencies]
+tls_ffi = "0.1.2"
+
+[dev-dependencies]
+crypto = "0.1.2"
+data_encoding = "0.1.2"
+tls = "0.1.2"
+
+[lib]
+path = "src/postgres.sn"

@@ -1,0 +1,377 @@
+// The client against a server in the same process that speaks version 3 of the
+// protocol and checks a password with SCRAM-SHA-256 (RFC 7677), in plain text
+// and over TLS. The identity and the roots were made by OpenSSL 3.0.13.
+import std.panicking;
+import std.env.environment;
+from std.path import join;
+import std.fs.read_file;
+import std.net.tcp;
+import std.net.socket_addr;
+import std.net.parser;
+import std.net.socket_names;
+import std.string.from_bytes;
+import std.ffi.c_str;
+import std.string.number;
+from std.slice.join import concat, concat3;
+from std.thread.functions import spawn_value;
+from std.thread.join_handle import join_value, value_join_handle;
+import crypto.digest;
+import data_encoding.base64;
+import tls.config;
+import tls.stream;
+import postgres.command;
+import postgres.connection;
+import postgres.error;
+import postgres.escape;
+import postgres.result;
+import postgres.tls;
+
+enum wire {
+    plain of tcp_stream,
+    secure of tls_stream,
+}
+
+def zeros(count: int): vector u8 {
+    let out: mutable vector u8 = [];
+    for _ in 0..count { append(out, 0); };
+    return out;
+}
+
+def part(bytes: &vector u8, start: int, end: int): vector u8 {
+    let out: mutable vector u8 = [];
+    for i in start..end { append(out, (*bytes)[i]); };
+    return out;
+}
+
+def add(out: &mutable vector u8, bytes: &vector u8): unit { for byte in bytes { append(*out, *byte); }; }
+
+def add_text(out: &mutable vector u8, text: string): unit {
+    let bytes: vector u8 = bytes_from_text(text);
+    add(out, &bytes);
+}
+
+def add_int32(out: &mutable vector u8, value: int): unit {
+    for shift in [24, 16, 8, 0] { append(*out, ((value >> shift) & 255) as u8); };
+}
+
+// Exactly so many bytes, or none when the client has closed.
+def receive(from_client: &wire, count: int): vector u8 {
+    let buffer: mutable vector u8 = zeros(count);
+    let held: mutable int = 0;
+    while (held < count) {
+        let got: mutable int = -1;
+        match *from_client with
+        | wire.plain(stream) -> {
+            match tcp_read(&stream, &mutable buffer, held, count - held) with
+            | result.ok(size) -> { got := size; }
+            | result.err(_) -> { };
+        }
+        | wire.secure(stream) -> {
+            match tls_read(&stream, &mutable buffer, held, count - held) with
+            | result.ok(size) -> { got := size; }
+            | result.err(_) -> { };
+        };
+        assert(got >= 0);
+        if (got == 0) { return part(&buffer, 0, held); };
+        held := held + got;
+    }
+    return buffer;
+}
+
+def send(to_client: &wire, bytes: &vector u8): unit {
+    let count: int = length(*bytes) as int;
+    let sent: mutable int = 0;
+    while (sent < count) {
+        let gone: mutable int = 0;
+        match *to_client with
+        | wire.plain(stream) -> {
+            match tcp_write(&stream, bytes, sent, count - sent) with
+            | result.ok(size) -> { gone := size; }
+            | result.err(_) -> { };
+        }
+        | wire.secure(stream) -> {
+            match tls_write(&stream, bytes, sent, count - sent) with
+            | result.ok(size) -> { gone := size; }
+            | result.err(_) -> { };
+        };
+        assert(gone > 0);
+        sent := sent + gone;
+    }
+}
+
+def int32_at(bytes: &vector u8, start: int): int {
+    let value: mutable int = 0;
+    for i in start..start + 4 { value := value * 256 + ((*bytes)[i] as int); };
+    return value;
+}
+
+// The type of a message and its body.
+def next_message(from_client: &wire): vector u8 {
+    let head: vector u8 = receive(from_client, 5);
+    assert(length(head) == 5);
+    let message: mutable vector u8 = [head[0]];
+    let body: vector u8 = receive(from_client, int32_at(&head, 1) - 4);
+    add(&mutable message, &body);
+    return message;
+}
+
+def answer(to_client: &wire, kind: u8, body: &vector u8): unit {
+    let message: mutable vector u8 = [kind];
+    add_int32(&mutable message, (length(*body) as int) + 4);
+    add(&mutable message, body);
+    send(to_client, &message);
+}
+
+// An authentication message (type R) of the given number.
+def ask(to_client: &wire, number: int, text: string): unit {
+    let body: mutable vector u8 = [];
+    add_int32(&mutable body, number);
+    add_text(&mutable body, text);
+    answer(to_client, 82, &body);
+}
+
+def ready(to_client: &wire): unit {
+    let idle: vector u8 = [73];
+    answer(to_client, 90, &idle);
+}
+
+def salt(): vector u8 { return bytes_from_text("0123456789abcdef"); }
+
+// The two keys of RFC 5802, section 3.
+def scram_key(name: string): vector u8 {
+    match pbkdf2_hmac_sha256(&bytes_from_text("pencil"), &salt(), 4096, 32) with
+    | option.none -> { panic("no key"); }
+    | option.some(salted) -> { return hmac_sha256(&salted, &bytes_from_text(name)); };
+}
+
+def proof(signed: &vector u8): string {
+    let key: vector u8 = scram_key("Client Key");
+    let stored: vector u8 = hash_digest(خوارزمية_تجزئة.تجزئة_شا256(), &key);
+    let signature: vector u8 = hmac_sha256(&stored, signed);
+    let out: mutable vector u8 = [];
+    for i in 0..32 { append(out, key[i] ^ signature[i]); };
+    return base64_encode(&out);
+}
+
+// A server offers channel binding only over TLS.
+def mechanisms(client: &wire): string {
+    match *client with
+    | wire.plain(_) -> { return "SCRAM-SHA-256\x00\x00"; }
+    | wire.secure(_) -> { return "SCRAM-SHA-256-PLUS\x00SCRAM-SHA-256\x00\x00"; };
+}
+
+def check_password(client: &wire): unit {
+    ask(client, 10, mechanisms(client));
+    let first: vector u8 = next_message(client);
+    // The type, the chosen name, a length, then "n,," and the client's text.
+    assert(from_bytes(&part(&first, 0, 15)) == "pSCRAM-SHA-256\x00");
+    assert(from_bytes(&part(&first, 19, 27)) == "n,,n=,r=");
+    let asked: vector u8 = part(&first, 22, length(first) as int);
+    let offered: mutable vector u8 = bytes_from_text("r=");
+    add(&mutable offered, &part(&asked, 5, length(asked) as int));
+    add_text(&mutable offered, "server");
+    let last: mutable vector u8 = bytes_from_text("c=biws,");
+    add(&mutable last, &offered);
+    add_text(&mutable offered, ",s=");
+    add_text(&mutable offered, base64_encode(&salt()));
+    add_text(&mutable offered, ",i=4096");
+    ask(client, 11, from_bytes(&offered));
+
+    let signed: mutable vector u8 = asked;
+    append(signed, 44);
+    add(&mutable signed, &offered);
+    append(signed, 44);
+    add(&mutable signed, &last);
+    let expected: mutable vector u8 = [112];
+    add(&mutable expected, &last);
+    add_text(&mutable expected, ",p=");
+    add_text(&mutable expected, proof(&signed));
+    assert(next_message(client) == expected);
+    let signature: vector u8 = hmac_sha256(&scram_key("Server Key"), &signed);
+    ask(client, 12, concat(&"v=", &base64_encode(&signature)));
+    ask(client, 0, "");
+}
+
+// One row of two text columns: "word" is قلم and "none" is null.
+def send_row(client: &wire): unit {
+    // Column number 0, type 25 (text), no length, no modifier, text format.
+    let text_type: vector u8 = [0, 0, 0, 0, 0, 25, 255, 255, 255, 255, 255, 255, 0, 0];
+    let columns: mutable vector u8 = [0, 2];
+    for name in ["word\x00", "none\x00"] {
+        add_text(&mutable columns, name);
+        add_int32(&mutable columns, 0);
+        add(&mutable columns, &text_type);
+    };
+    answer(client, 84, &columns);
+    let row: mutable vector u8 = [0, 2, 0, 0, 0, 6];
+    add_text(&mutable row, "قلم");
+    add_int32(&mutable row, -1);
+    answer(client, 68, &row);
+    answer(client, 67, &bytes_from_text("SELECT 1\x00"));
+}
+
+def talk(client: &wire): unit {
+    let size: vector u8 = receive(client, 4);
+    let startup: vector u8 = receive(client, int32_at(&size, 0) - 4);
+    assert(startup[0] == 0 && startup[1] == 3);
+    check_password(client);
+    answer(client, 83, &bytes_from_text("client_encoding\x00UTF8\x00"));
+    ready(client);
+    assert(from_bytes(&next_message(client)) == "QSELECT 1\x00");
+    send_row(client);
+    ready(client);
+    assert(from_bytes(&next_message(client)) == "QSELEC\x00");
+    answer(client, 69, &bytes_from_text("SERROR\x00VERROR\x00C42601\x00Msyntax error\x00\x00"));
+    ready(client);
+    assert(from_bytes(&next_message(client)) == "X");
+    assert(length(receive(client, 1)) == 0);
+}
+
+def fixture_path(name: string): string {
+    let base: mutable string = ".";
+    match get_environment_variable(&"SUPAX_MANIFEST_DIR") with | result.ok(option.some(folder)) -> { base := folder; } | _ -> { };
+    return join(&join(&base, &"tests/fixtures"), &name);
+}
+
+def server(): tls_server_config {
+    match read_bytes(&fixture_path("server_ec.p12")) with
+    | result.err(_) -> { panic("a fixture is missing"); }
+    | result.ok(identity) -> { return tls_server_config_new(tls_server_identity_pkcs12(identity, &"sultanc-test")); };
+}
+
+def talk_secure(stream: tcp_stream): int {
+    // SSLRequest: its length and the number 80877103.
+    let request: vector u8 = [0, 0, 0, 8, 4, 210, 22, 47];
+    let yes: vector u8 = [83];
+    let first: wire = wire.plain(stream);
+    assert(receive(&first, 8) == request);
+    send(&first, &yes);
+    match first with
+    | wire.secure(_) -> { return -1; }
+    | wire.plain(plain) -> {
+        match tls_server_accept(plain, &server()) with
+        | result.err(error) -> { return error; }
+        | result.ok(accepted) -> {
+            let client: wire = wire.secure(accepted);
+            talk(&client);
+            return 0;
+        };
+    };
+}
+
+def serve(listener: tcp_listener, secure: bool): int {
+    match tcp_accept(&listener) with
+    | result.err(_) -> { return -1; }
+    | result.ok(stream) -> {
+        if (secure) { return talk_secure(stream); };
+        let client: wire = wire.plain(stream);
+        talk(&client);
+        return 0;
+    };
+}
+
+// Connects a client to a server of one connection; the server's result.
+def with_server(secure: bool, client: fn(u16): unit): int {
+    match parse_socket_addr(&"127.0.0.1:0") with
+    | result.err(_) -> { panic("no address"); }
+    | result.ok(any_port) -> {
+        match tcp_bind(&any_port, 1) with
+        | result.err(_) -> { panic("no listener"); }
+        | result.ok(listener) -> {
+            match tcp_listener_local_addr(&listener) with
+            | result.err(_) -> { panic("no address"); }
+            | result.ok(address) -> {
+                match spawn_value(fn(): int -> serve(listener, secure)) with
+                | result.err(_) -> { panic("no thread"); }
+                | result.ok(started) -> {
+                    let running: mutable value_join_handle<int> = started;
+                    client(socket_addr_port(&address));
+                    match join_value(&mutable running) with
+                    | option.some(status) -> { return status; }
+                    | option.none -> { panic("the server stopped"); };
+                };
+            };
+        };
+    };
+}
+
+def text_at(start: *u8, count: int): string {
+    let bytes: mutable vector u8 = [];
+    for i in 0..count { unsafe { append(bytes, *((start as u64 + i as u64) as *u8)); } };
+    return from_bytes(&bytes);
+}
+
+// The text up to its zero byte.
+def c_text(start: *u8): string {
+    let count: mutable int = 0;
+    unsafe { while (*((start as u64 + count as u64) as *u8) != 0) { count := count + 1; } }
+    return text_at(start, count);
+}
+
+def connect(port: u16, settings: string): *mutable PGconn {
+    let address: string = concat3(&"hostaddr=127.0.0.1 port=", &uint_to_text(port as uint), &" user=reader password=pencil dbname=books ");
+    let bytes: vector u8 = nul_terminated_bytes_from_text(concat(&address, &settings));
+    return PQconnectdb(&bytes[0]);
+}
+
+def is_open(connection: *mutable PGconn): bool { return (PQstatus(connection) as int) == (CONNECTION_OK as int); }
+
+def run(connection: *mutable PGconn, command: string, status: int): *mutable PGresult {
+    let bytes: vector u8 = nul_terminated_bytes_from_text(command);
+    let found: *mutable PGresult = PQexec(connection, &bytes[0]);
+    assert((PQresultStatus(found) as int) == status);
+    return found;
+}
+
+def use_connection(connection: *mutable PGconn): unit {
+    assert(is_open(connection));
+    let rows: *mutable PGresult = run(connection, "SELECT 1", PGRES_TUPLES_OK as int);
+    assert(PQntuples(rows) == 1 && PQnfields(rows) == 2);
+    unsafe { assert(c_text((PQfname(rows, 0) as u64) as *u8) == "word" && PQftype(rows, 0) == 25); }
+    unsafe { assert(text_at((PQgetvalue(rows, 0, 0) as u64) as *u8, PQgetlength(rows, 0, 0) as int) == "قلم"); }
+    assert(PQgetisnull(rows, 0, 0) == 0 && PQgetisnull(rows, 0, 1) == 1);
+    PQclear(rows);
+    let failure: *mutable PGresult = run(connection, "SELEC", PGRES_FATAL_ERROR as int);
+    unsafe { assert(c_text((PQresultErrorField(failure, PG_DIAG_SQLSTATE as i32) as u64) as *u8) == "42601"); }
+    PQclear(failure);
+    let quoted: vector u8 = nul_terminated_bytes_from_text("it's");
+    let literal: *mutable u8 = PQescapeLiteral(connection, &quoted[0], 4);
+    unsafe { assert(c_text(literal as *u8) == "'it''s'"); }
+    unsafe { PQfreemem(literal as *mutable unit); }
+}
+
+def ask_plain(port: u16): unit {
+    let connection: *mutable PGconn = connect(port, "sslmode=disable");
+    use_connection(connection);
+    assert(PQsslInUse(connection) == 0);
+    PQfinish(connection);
+}
+
+@@test
+def a_password_opens_a_connection(): unit { assert(with_server(false, ask_plain) == 0); }
+
+def verified(name: string): string {
+    let named: string = concat3(&"host=", &name, &" sslmode=verify-full sslrootcert='");
+    return concat3(&named, &fixture_path("roots.pem"), &"'");
+}
+
+def ask_secure(port: u16): unit {
+    let connection: *mutable PGconn = connect(port, verified("localhost"));
+    use_connection(connection);
+    let name: vector u8 = nul_terminated_bytes_from_text("protocol");
+    assert(PQsslInUse(connection) == 1 && c_text(PQsslAttribute(connection, &name[0])) == "TLSv1.3");
+    PQfinish(connection);
+}
+
+def ask_another_name(port: u16): unit {
+    let connection: *mutable PGconn = connect(port, verified("example.org"));
+    assert(!is_open(connection));
+    PQfinish(connection);
+}
+
+@@test
+def tls_reaches_only_the_named_server(): unit {
+    enable_tls();
+    assert(with_server(true, ask_secure) == 0);
+    assert(with_server(true, ask_another_name) < 0);
+}

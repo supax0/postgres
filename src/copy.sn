@@ -1,0 +1,9 @@
+// Moving rows in bulk with COPY.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PQputCopyData = PQputCopyData;
+عام مرادف أرسل_بيانات_النسخ = PQputCopyData;
+عام مرادف PQputCopyEnd = PQputCopyEnd;
+عام مرادف أنه_إرسال_النسخ = PQputCopyEnd;
+عام مرادف PQgetCopyData = PQgetCopyData;
+عام مرادف استقبل_بيانات_النسخ = PQgetCopyData;

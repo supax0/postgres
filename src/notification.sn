@@ -1,0 +1,15 @@
+// Notifications from NOTIFY, and the notices of the server.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف PGnotify = PGnotify;
+عام مرادف إشعار = PGnotify;
+عام مرادف PQnotifies = PQnotifies;
+عام مرادف الإشعار_التالي = PQnotifies;
+عام مرادف PQsetNoticeReceiver = PQsetNoticeReceiver;
+عام مرادف اضبط_مستقبل_التنبيهات = PQsetNoticeReceiver;
+عام مرادف PQsetNoticeProcessor = PQsetNoticeProcessor;
+عام مرادف اضبط_معالج_التنبيهات = PQsetNoticeProcessor;
+عام مرادف PQnoticeReceiver = PQnoticeReceiver;
+عام مرادف مستقبل_تنبيهات = PQnoticeReceiver;
+عام مرادف PQnoticeProcessor = PQnoticeProcessor;
+عام مرادف معالج_تنبيهات = PQnoticeProcessor;

@@ -1,0 +1,33 @@
+// Large objects, read and written in pieces inside a transaction.
+استورد بوستجري_إس_كيو_إل.أسماء;
+
+عام مرادف lo_create = lo_create;
+عام مرادف أنشئ_كائنا_كبيرا = lo_create;
+عام مرادف lo_open = lo_open;
+عام مرادف افتح_كائنا_كبيرا = lo_open;
+عام مرادف lo_close = lo_close;
+عام مرادف أغلق_كائنا_كبيرا = lo_close;
+عام مرادف lo_read = lo_read;
+عام مرادف اقرأ_كائنا_كبيرا = lo_read;
+عام مرادف lo_write = lo_write;
+عام مرادف اكتب_كائنا_كبيرا = lo_write;
+عام مرادف lo_lseek64 = lo_lseek64;
+عام مرادف انتقل_في_كائن_كبير = lo_lseek64;
+عام مرادف lo_tell64 = lo_tell64;
+عام مرادف موضع_في_كائن_كبير = lo_tell64;
+عام مرادف lo_truncate64 = lo_truncate64;
+عام مرادف اقتطع_كائنا_كبيرا = lo_truncate64;
+عام مرادف lo_unlink = lo_unlink;
+عام مرادف احذف_كائنا_كبيرا = lo_unlink;
+عام مرادف lo_import = lo_import;
+عام مرادف استورد_ملفا_كائنا_كبيرا = lo_import;
+عام مرادف lo_import_with_oid = lo_import_with_oid;
+عام مرادف استورد_ملفا_كائنا_كبيرا_بمعرف = lo_import_with_oid;
+عام مرادف lo_export = lo_export;
+عام مرادف صدر_كائنا_كبيرا_لملف = lo_export;
+عام مرادف INV_READ = INV_READ;
+عام مرادف كائن_للقراءة = INV_READ;
+عام مرادف INV_WRITE = INV_WRITE;
+عام مرادف كائن_للكتابة = INV_WRITE;
+عام مرادف pg_int64 = pg_int64;
+عام مرادف عدد_كائن_كبير = pg_int64;
