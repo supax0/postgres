@@ -73,7 +73,7 @@ supax add postgres
 
 ## الاعتماديات
 
-تثبت تلقائيا: [tls_ffi](https://github.com/supax0/tls_ffi)
+تثبت تلقائيا: [c_vectors](https://github.com/supax0/c_vectors) و[tls_ffi](https://github.com/supax0/tls_ffi)
 
 ## الترخيص
 
